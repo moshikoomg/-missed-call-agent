@@ -156,11 +156,26 @@ function readBody(req) {
     return Promise.resolve(Buffer.from(JSON.stringify(req.body)));
   }
   if (req.readableEnded || req.complete) return Promise.resolve(Buffer.alloc(0));
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const chunks = [];
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      if (chunks.length) return resolve(Buffer.concat(chunks));
+      if (req.body !== undefined && req.body !== null) {
+        if (Buffer.isBuffer(req.body)) return resolve(req.body);
+        if (typeof req.body === 'string') return resolve(Buffer.from(req.body));
+        return resolve(Buffer.from(JSON.stringify(req.body)));
+      }
+      return resolve(Buffer.alloc(0));
+    };
     req.on('data', (c) => chunks.push(c));
-    req.on('end', () => resolve(Buffer.concat(chunks)));
-    req.on('error', reject);
+    req.on('end', finish);
+    req.on('close', finish);
+    req.on('error', finish);
+    // Vercel can pre-consume the stream without emitting end to late listeners.
+    setTimeout(finish, 2000).unref?.();
   });
 }
 

@@ -2,24 +2,39 @@
 
 // שכבת AI אמיתית לסוכן: קוראת למודל תואם OpenAI דרך משתני סביבה בלבד.
 // בלי מפתח, או בכל שגיאה, נופלים חזרה לתסריט הקיים ב-agent.js ולא שוברים כלום.
-// המפתח לעולם לא בקוד ולא בצ'אט: OPENAI_API_KEY (או AI_API_KEY) ב-env של Vercel.
+// המפתח לעולם לא בקוד ולא בצ'אט: GEMINI_API_KEY בעדיפות ראשונה, או OPENAI_API_KEY כחלופה, ב-env של Vercel.
 
 const { handleMessage, isOptOut, isReset } = require('./agent');
 
-const DEFAULT_MODEL = 'gpt-4o-mini'; // מודל זול ומהיר, מתאים לשיחת וואטסאפ קצרה
+const DEFAULT_MODEL = 'gpt-4o-mini'; // חלופת OpenAI: מודל זול ומהיר
 const DEFAULT_BASE_URL = 'https://api.openai.com/v1';
+const GEMINI_MODEL = 'gemini-2.5-flash-lite'; // מודל Gemini זול ומהיר לשיחת וואטסאפ קצרה
+const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai';
 const MAX_REPLY_CHARS = 900;
 const MAX_HISTORY = 12;
 const TIMEOUT_MS = 12000;
 const VALID_STATES = ['await_business', 'await_price', 'await_name', 'done'];
 
 function aiConfig(env = process.env) {
+  if (env.GEMINI_API_KEY) {
+    return {
+      provider: 'gemini',
+      apiKey: env.GEMINI_API_KEY,
+      model: env.GEMINI_MODEL || env.AI_MODEL || GEMINI_MODEL,
+      baseUrl: String(env.AI_BASE_URL || env.GEMINI_BASE_URL || GEMINI_BASE_URL).replace(/\/+$/, ''),
+    };
+  }
   const apiKey = env.OPENAI_API_KEY || env.AI_API_KEY || '';
   return {
+    provider: apiKey ? 'openai' : null,
     apiKey,
     model: env.OPENAI_MODEL || env.AI_MODEL || DEFAULT_MODEL,
     baseUrl: String(env.AI_BASE_URL || env.OPENAI_BASE_URL || DEFAULT_BASE_URL).replace(/\/+$/, ''),
   };
+}
+
+function aiProvider(env = process.env) {
+  return aiConfig(env).provider;
 }
 
 function isAiEnabled(env = process.env) {
@@ -154,4 +169,4 @@ async function handleMessageWithAi(conv, text, opts = {}) {
   return { conv, replies: [reply], leadReady };
 }
 
-module.exports = { handleMessageWithAi, isAiEnabled, aiConfig, buildMessages, parseAiJson, DEFAULT_MODEL };
+module.exports = { handleMessageWithAi, isAiEnabled, aiConfig, aiProvider, buildMessages, parseAiJson, DEFAULT_MODEL, GEMINI_MODEL, GEMINI_BASE_URL };

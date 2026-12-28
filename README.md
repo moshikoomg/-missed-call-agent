@@ -11,7 +11,7 @@
 ## מה יש כאן
 
 - `src/server.js` — שרת HTTP: `GET /health`, `GET+POST /webhook`, `POST /missed-call`
-- `src/ai.js` — שכבת AI אמיתית (מודל תואם OpenAI דרך env). בלי מפתח או בשגיאה: fallback לתסריט
+- `src/ai.js` — שכבת AI אמיתית: Gemini בעדיפות ראשונה, OpenAI כחלופה. בלי מפתח או בשגיאה: fallback לתסריט
 - `src/agent.js` — לוגיקת השיחה בעברית (תסריט מובנה + fallback)
 - `src/whatsapp.js` — שליחה דרך WhatsApp Cloud API הרשמי
 - `src/research.js` — ממשק מחקר מתקשר; מחזיר "לא ידוע" עד שיחובר מקור מאומת (לא ממציאים עובדות)
@@ -51,23 +51,29 @@ curl localhost:3000/health
 שים לב: מספר הבדיקה של מטא שולח רק ל-5 נמענים שאושרו מראש. ללקוחות
 אמיתיים צריך מספר אמיתי, אימות עסק ותבנית הודעה ראשונה מאושרת.
 
-## הפעלת AI אמיתי
+## הפעלת AI אמיתי עם Gemini
 
 בלי מפתח הסוכן מדבר בתסריט מובנה. כדי שידבר כמו AI אמיתי, אישית לפי העסק
-שהלקוח כתב (בלי להמציא עובדות עליו):
+שהלקוח כתב (בלי להמציא עובדות עליו), מחברים Gemini:
 
-1. לפתוח מפתח ב-[platform.openai.com](https://platform.openai.com/api-keys)
-   (API keys > Create new secret key). זה עולה כסף לפי שימוש, אבל מעט:
-   שיחה מלאה של כ-5 הודעות עם `gpt-4o-mini` עולה בערך אגורות בודדות,
-   פחות מ-0.05 ₪ לשיחה. מומלץ לשים מגבלת תקציב חודשית בחשבון.
+1. ליצור מפתח ב-[Google AI Studio](https://aistudio.google.com/apikey)
+   (**Get API key** > **Create API key**).
 2. ב-Vercel, בפרויקט `missed-call-agent` > Settings > Environment Variables,
-   להוסיף `OPENAI_API_KEY` עם המפתח. לא לשלוח את המפתח בצ'אט ולא לצלם אותו.
-3. אופציונלי: `OPENAI_MODEL` למודל אחר (ברירת מחדל `gpt-4o-mini`),
-   או `AI_BASE_URL` לספק אחר תואם OpenAI.
+   להוסיף `GEMINI_API_KEY` עם המפתח. לא לשלוח את המפתח בצ'אט ולא לצלם אותו.
+3. אופציונלי: `GEMINI_MODEL` למודל אחר. ברירת המחדל היא
+   `gemini-2.5-flash-lite`.
 4. לעשות Redeploy (Deployments > שלוש נקודות > Redeploy), כי env חדש
    נכנס לתוקף רק בפריסה חדשה.
-5. לבדוק: `GET /health` אמור להחזיר `"ai":true`. אז לשלוח וואטסאפ למספר
-   הבדיקה ולראות תשובה אישית.
+5. לבדוק: `GET /health` אמור להחזיר `"ai":true` וגם
+   `"aiProvider":"gemini"`. אז לשלוח וואטסאפ למספר הבדיקה ולראות תשובה אישית.
+
+שים לב: מנוי Gemini Advanced / Google AI Pro באפליקציה לא בהכרח כולל שימוש
+ב-Gemini API. ה-API יכול להיות חינמי במסגרת מכסה, או בתשלום נפרד לפי שימוש
+וחיוב בפרויקט Google Cloud, לפי תנאי Google. לא מניחים שזה חינם — בודקים
+מכסות וחיוב ב-Google AI Studio לפני שימוש רחב.
+
+אם אין `GEMINI_API_KEY`, אפשר להשתמש בחלופה `OPENAI_API_KEY` (מודל ברירת
+מחדל `gpt-4o-mini`). אם שני המפתחות קיימים, Gemini נבחר ראשון.
 
 "הסר" מכובד מיד תמיד, גם עם AI. אם ה-AI נופל או מאחר, הסוכן עונה
 אוטומטית מהתסריט המובנה ולא נתקע.

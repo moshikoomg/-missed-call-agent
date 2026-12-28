@@ -6,7 +6,7 @@
 const http = require('http');
 const crypto = require('crypto');
 const { newConversation } = require('./agent');
-const { handleMessageWithAi, isAiEnabled } = require('./ai');
+const { handleMessageWithAi, isAiEnabled, aiProvider } = require('./ai');
 const { sendText, sendTemplate, isDryRun } = require('./whatsapp');
 const store = require('./store');
 
@@ -211,7 +211,7 @@ async function handler(req, res) {
       }
 
       if (req.method === 'GET' && url.pathname === '/health') {
-        return send(200, JSON.stringify({ ok: true, dryRun: isDryRun(), ai: isAiEnabled() }), 'application/json');
+        return send(200, JSON.stringify({ ok: true, dryRun: isDryRun(), ai: isAiEnabled(), aiProvider: aiProvider() }), 'application/json');
       }
 
       if (req.method === 'GET' && url.pathname === '/webhook') {

@@ -38,11 +38,11 @@ curl localhost:3000/health
 2. למלא `.env`: `WHATSAPP_TOKEN` החדש, `PHONE_NUMBER_ID` של מספר הבדיקה,
    `WEBHOOK_VERIFY_TOKEN` (מחרוזת ארוכה שאתה בוחר), ומומלץ גם
    `WHATSAPP_APP_SECRET` מ-App settings > Basic לאימות חתימת webhook.
-3. לפרוס את השרת לכתובת ציבורית עם HTTPS (למשל שרת קטן בענן או מנהרה
-   לבדיקה). מטא שולחת webhook רק ל-HTTPS ציבורי.
+3. השרת כבר פרוס ב-Vercel: `https://missed-call-agent-phi.vercel.app`
+   (`/health` מחזיר 200). משתני הסביבה כבר הוכנסו שם.
 4. במטא, באפליקציה `What's`, להגדיר webhook:
-   - Callback URL: `https://<הדומיין>/webhook`
-   - Verify token: אותה מחרוזת כמו `WEBHOOK_VERIFY_TOKEN`
+   - Callback URL: `https://missed-call-agent-phi.vercel.app/webhook`
+   - Verify token: `halali-verify-2026`
    - להירשם לשדה `messages`
 5. לשלוח הודעת וואטסאפ למספר הבדיקה מהטלפון שאושר כנמען, ולראות
    שהסוכן עונה בעברית וממשיך את השיחה עד שאלת המחיר.

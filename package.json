@@ -1,1 +1,14 @@
-{"description":"WhatsApp missed-call agent demo server for Halali Social","engines":{"node":">=18"},"name":"missed-call-agent","private":true,"scripts":{"start":"node src/server.js","test":"node --test test/*.test.js"},"type":"commonjs","version":"0.1.0"}
+{
+  "description": "WhatsApp missed-call agent demo server for Halali Social",
+  "engines": {
+    "node": "22.x"
+  },
+  "name": "missed-call-agent",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "type": "commonjs",
+  "version": "0.1.0"
+}

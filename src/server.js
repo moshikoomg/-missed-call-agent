@@ -10,7 +10,9 @@ const { sendText, sendTemplate, isDryRun } = require('./whatsapp');
 const store = require('./store');
 
 try {
-  process.loadEnvFile(require('path').join(__dirname, '..', '.env'));
+  if (typeof process.loadEnvFile === 'function' && !process.env.VERCEL) {
+    process.loadEnvFile(require('path').join(__dirname, '..', '.env'));
+  }
 } catch {
   /* אין .env — עובדים עם משתני סביבה של המערכת */
 }
@@ -147,6 +149,13 @@ async function handleMissedCall(db, body) {
 }
 
 function readBody(req) {
+  // Vercel may pre-parse JSON into req.body; prefer the raw stream when available.
+  if (req.body !== undefined && req.body !== null && req.body !== '') {
+    if (Buffer.isBuffer(req.body)) return Promise.resolve(req.body);
+    if (typeof req.body === 'string') return Promise.resolve(Buffer.from(req.body));
+    return Promise.resolve(Buffer.from(JSON.stringify(req.body)));
+  }
+  if (req.readableEnded || req.complete) return Promise.resolve(Buffer.alloc(0));
   return new Promise((resolve, reject) => {
     const chunks = [];
     req.on('data', (c) => chunks.push(c));
@@ -155,8 +164,15 @@ function readBody(req) {
   });
 }
 
+function normalizePath(pathname) {
+  if (pathname === '/api' || pathname === '/api/index' || pathname === '/') return '/health';
+  if (pathname.startsWith('/api/')) return pathname.slice(4);
+  return pathname;
+}
+
 async function handler(req, res) {
-    const url = new URL(req.url, 'http://localhost');
+    const url = new URL(req.url || '/', 'http://localhost');
+    url.pathname = normalizePath(url.pathname);
     const send = (status, body, type = 'text/plain; charset=utf-8') => {
       res.writeHead(status, { 'Content-Type': type });
       res.end(body);
@@ -229,4 +245,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { handler, createServer, verifyWebhook, verifySignature, extractMessages, handleMissedCall };
+module.exports = { handler, normalizePath, createServer, verifyWebhook, verifySignature, extractMessages, handleMissedCall };

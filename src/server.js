@@ -194,6 +194,11 @@ async function handler(req, res) {
     };
 
     try {
+
+      if (req.method === 'GET' && url.pathname === '/privacy') {
+        return send(200, `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>מדיניות פרטיות - הללי סושיאל</title></head><body><h1>מדיניות פרטיות - הללי סושיאל</h1><p>הללי סושיאל משתמשת במספר הטלפון ובהודעות וואטסאפ שנשלחות אלינו רק כדי לענות לפניות, לתת שירות ולתאם פגישות.</p><p>איננו מוכרים מידע אישי לצדדים שלישיים. מידע נשמר רק ככל שנדרש למתן השירות ועמידה בחוק.</p><p>לבקשת מחיקה או הסרה, שלחו הודעת וואטסאפ עם המילה הסר או פנו למשה הללי בטלפון 054-632-3533.</p><p>עודכן: 28 בדצמבר 2026.</p></body></html>`, 'text/html; charset=utf-8');
+      }
+
       if (req.method === 'GET' && url.pathname === '/health') {
         return send(200, JSON.stringify({ ok: true, dryRun: isDryRun() }), 'application/json');
       }

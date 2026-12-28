@@ -3,12 +3,30 @@
   "buildCommand": null,
   "outputDirectory": null,
   "functions": {
-    "api/*.js": { "maxDuration": 30 }
+    "api/*.js": {
+      "maxDuration": 30
+    }
   },
   "rewrites": [
-    { "source": "/health", "destination": "/api/health" },
-    { "source": "/webhook", "destination": "/api/webhook" },
-    { "source": "/missed-call", "destination": "/api/missed-call" },
-    { "source": "/", "destination": "/api/health" }
+    {
+      "source": "/privacy",
+      "destination": "/api/privacy"
+    },
+    {
+      "source": "/health",
+      "destination": "/api/health"
+    },
+    {
+      "source": "/webhook",
+      "destination": "/api/webhook"
+    },
+    {
+      "source": "/missed-call",
+      "destination": "/api/missed-call"
+    },
+    {
+      "source": "/",
+      "destination": "/api/health"
+    }
   ]
 }

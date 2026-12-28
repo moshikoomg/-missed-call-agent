@@ -5,7 +5,8 @@
 
 const http = require('http');
 const crypto = require('crypto');
-const { newConversation, handleMessage } = require('./agent');
+const { newConversation } = require('./agent');
+const { handleMessageWithAi, isAiEnabled } = require('./ai');
 const { sendText, sendTemplate, isDryRun } = require('./whatsapp');
 const store = require('./store');
 
@@ -71,7 +72,7 @@ async function processInboundMessage(db, msg) {
 
   let conv = db.conversations[msg.from] || newConversation(msg.from);
   const text = msg.nonText ? 'היי' : msg.text;
-  const result = handleMessage(conv, text, { demoPriceIls: process.env.DEMO_PRICE_ILS });
+  const result = await handleMessageWithAi(conv, text, { demoPriceIls: process.env.DEMO_PRICE_ILS });
   conv = result.conv;
   db.conversations[msg.from] = conv;
 
@@ -210,7 +211,7 @@ async function handler(req, res) {
       }
 
       if (req.method === 'GET' && url.pathname === '/health') {
-        return send(200, JSON.stringify({ ok: true, dryRun: isDryRun() }), 'application/json');
+        return send(200, JSON.stringify({ ok: true, dryRun: isDryRun(), ai: isAiEnabled() }), 'application/json');
       }
 
       if (req.method === 'GET' && url.pathname === '/webhook') {

@@ -9,6 +9,10 @@
   },
   "rewrites": [
     {
+      "source": "/subscribe",
+      "destination": "/api/subscribe"
+    },
+    {
       "source": "/privacy",
       "destination": "/api/privacy"
     },

@@ -155,8 +155,7 @@ function readBody(req) {
   });
 }
 
-function createServer() {
-  return http.createServer(async (req, res) => {
+async function handler(req, res) {
     const url = new URL(req.url, 'http://localhost');
     const send = (status, body, type = 'text/plain; charset=utf-8') => {
       res.writeHead(status, { 'Content-Type': type });
@@ -217,7 +216,10 @@ function createServer() {
       console.error(err);
       return send(500, 'Internal error');
     }
-  });
+}
+
+function createServer() {
+  return http.createServer(handler);
 }
 
 if (require.main === module) {
@@ -227,4 +229,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createServer, verifyWebhook, verifySignature, extractMessages, handleMissedCall };
+module.exports = { handler, createServer, verifyWebhook, verifySignature, extractMessages, handleMissedCall };
